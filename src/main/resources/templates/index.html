@@ -7,13 +7,39 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body class="page">
-  <!-- 共通のヘッダー（名前とログアウト）を読み込む -->
+  <!-- 共通のヘッダー（名前とログアウト） -->
   <div th:replace="~{fragments/header :: header}"></div>
 
-  <!-- ホーム画面（仮）。トークの一覧などはこれから作る -->
   <main class="content">
-    <h1>ホーム</h1>
-    <p>ようこそ、<span th:text="${currentUser.name}"></span>さん</p>
+    <!-- 自分のプロフィール。${currentUser} は CurrentUserAdvice が用意する -->
+    <section class="profile">
+      <!-- アイコンの代わりに、名前の1文字目を丸の中に表示する -->
+      <div class="avatar avatar--large" th:text="${#strings.substring(currentUser.name, 0, 1)}"></div>
+      <div>
+        <p class="profile__name" th:text="${currentUser.name}"></p>
+        <p class="profile__email" th:text="${currentUser.email}"></p>
+      </div>
+    </section>
+
+    <!-- 友だち一覧。${friends} は HomeController が渡す（自分以外の利用者） -->
+    <section>
+      <h2 class="section-title">友だち <span th:text="${#lists.size(friends)}"></span></h2>
+
+      <!-- th:each で、友だちの人数分だけ <li> をくり返し作る（Railsの each） -->
+      <ul class="list" th:if="${!#lists.isEmpty(friends)}">
+        <li th:each="friend : ${friends}">
+          <!-- 押すとトーク画面へ（トーク画面ができたら、その人とのトークを開くようにする） -->
+          <a th:href="@{/talk}" class="list__item">
+            <div class="avatar" th:text="${#strings.substring(friend.name, 0, 1)}"></div>
+            <span class="list__name" th:text="${friend.name}"></span>
+          </a>
+        </li>
+      </ul>
+      <p class="empty" th:if="${#lists.isEmpty(friends)}">まだ友だちがいません</p>
+    </section>
   </main>
+
+  <!-- 画面下のメニュー（ホーム・トーク・通知） -->
+  <div th:replace="~{fragments/nav :: nav}"></div>
 </body>
 </html>
