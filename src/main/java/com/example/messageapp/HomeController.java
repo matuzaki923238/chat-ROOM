@@ -1,5 +1,7 @@
 package com.example.messageapp;
 
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,9 +13,11 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 public class HomeController {
 
     private final UserRepository users;
+    private final FriendshipRepository friendships;
 
-    public HomeController(UserRepository users) {
+    public HomeController(UserRepository users, FriendshipRepository friendships) {
         this.users = users;
+        this.friendships = friendships;
     }
 
     // @SessionAttribute("userId") … ログインのときにセッションに保存した利用者の番号を受け取る
@@ -26,9 +30,12 @@ public class HomeController {
             return "redirect:/profile/edit";
         }
 
-        // 自分以外の利用者を「友だち」として画面に渡す
-        // （友だち追加の機能ができるまでは、登録されている全員を友だちとして表示する）
-        model.addAttribute("friends", users.findByIdNotOrderByIdAsc(userId));
+        // 自分が追加した友だちを、追加した順に取り出して画面に渡す
+        // （friendships テーブルの行から、相手（friend）の利用者だけを取り出す）
+        List<User> friends = friendships.findByUserIdOrderByIdAsc(userId).stream()
+                .map(Friendship::getFriend)
+                .toList();
+        model.addAttribute("friends", friends);
         // 下のメニューで「ホーム」を選択中の色にするための目印
         model.addAttribute("active", "home");
         return "index";

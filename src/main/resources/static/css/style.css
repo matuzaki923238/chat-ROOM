@@ -358,3 +358,79 @@ body.page .content {
 .text-link a {
   color: var(--color-main);
 }
+
+/* ===== 友だち追加 ===== */
+
+/* 「友だち 2」と「＋ 友だち追加」を左右に並べる */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.section-head .section-title {
+  margin: 0;
+}
+
+.empty a {
+  color: var(--color-main);
+}
+
+.search-error {
+  margin-top: 16px;
+}
+
+/* 検索結果（見つかった人）のカード */
+.search-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 24px 20px;
+  background: var(--color-card);
+  border-radius: 16px;
+}
+
+.search-result form {
+  width: 100%;
+}
+
+.search-result .hint {
+  margin: 0;
+}
+
+/* ===== スマホなど画面が狭いときの調整 ===== */
+
+/* ヘッダーの文字やボタンが途中で折り返さないようにする */
+.header__user span,
+.header__logout {
+  white-space: nowrap;
+}
+
+/* 幅が足りないときは、タイトルの方を「…」で省略して、名前とログアウトを優先して見せる */
+.header__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header__user {
+  flex-shrink: 0;
+}
+
+/* 「名前を変更」は名前の下に置く */
+.profile .profile__edit {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+/* 名前とメールアドレスは1行に収め、長いときは「…」で省略する */
+.profile__name,
+.profile__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

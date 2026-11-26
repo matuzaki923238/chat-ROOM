@@ -21,14 +21,18 @@
       <div class="profile__body">
         <p class="profile__name" th:text="${currentUser.name}"></p>
         <p class="profile__email" th:text="${currentUser.email}"></p>
+        <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
+        <a th:href="@{/profile/edit}" class="profile__edit">名前を変更</a>
       </div>
-      <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
-      <a th:href="@{/profile/edit}" class="profile__edit">名前を変更</a>
     </section>
 
-    <!-- 友だち一覧。${friends} は HomeController が渡す（自分以外の利用者） -->
+    <!-- 友だち一覧。${friends} は HomeController が渡す（自分が追加した友だち） -->
     <section>
-      <h2 class="section-title">友だち <span th:text="${#lists.size(friends)}"></span></h2>
+      <div class="section-head">
+        <h2 class="section-title">友だち <span th:text="${#lists.size(friends)}"></span></h2>
+        <!-- 友だち追加画面へ（FriendsController） -->
+        <a th:href="@{/friends/add}" class="profile__edit">＋ 友だち追加</a>
+      </div>
 
       <!-- th:each で、友だちの人数分だけ <li> をくり返し作る（Railsの each） -->
       <ul class="list" th:if="${!#lists.isEmpty(friends)}">
@@ -40,7 +44,9 @@
           </a>
         </li>
       </ul>
-      <p class="empty" th:if="${#lists.isEmpty(friends)}">まだ友だちがいません</p>
+      <p class="empty" th:if="${#lists.isEmpty(friends)}">
+        まだ友だちがいません。<a th:href="@{/friends/add}">友だちを追加する</a>
+      </p>
     </section>
   </main>
 
