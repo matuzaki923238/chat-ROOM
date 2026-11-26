@@ -308,3 +308,53 @@ body.page .content {
   color: var(--color-main);
   font-weight: bold;
 }
+
+/* ===== ユーザー名の変更 ===== */
+
+.profile__body {
+  flex: 1; /* 「名前を変更」ボタンを右端に寄せる */
+  min-width: 0;
+}
+
+.profile__edit {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--color-main);
+  text-decoration: none;
+  border: 1px solid var(--color-main);
+  border-radius: 999px;
+}
+
+/* 成功したときの案内（緑の帯） */
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--color-main-dark);
+  background: #e6f4f0;
+  border-radius: 8px;
+}
+
+.hint {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  color: var(--color-sub);
+}
+
+/* ログイン後の画面で使う白いフォームの枠 */
+.card-form {
+  padding: 20px;
+  background: var(--color-card);
+  border-radius: 16px;
+}
+
+.text-link {
+  margin: 16px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.text-link a {
+  color: var(--color-main);
+}
