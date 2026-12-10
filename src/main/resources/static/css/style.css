@@ -835,3 +835,24 @@ button.settings__item {
   background: var(--color-main);
   border-radius: 999px;
 }
+
+/* 下のメニューの「トーク」の合計：アイコンの右上に重ねる赤い丸 */
+.tabbar__icon {
+  position: relative; /* 丸をアイコンの右上に置くための基準 */
+}
+
+.tabbar__badge {
+  position: absolute;
+  top: -4px;
+  left: 18px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: #e53935;
+  border-radius: 999px;
+}

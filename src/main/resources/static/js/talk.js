@@ -103,6 +103,13 @@
         list.innerHTML = latestList.innerHTML;
       }
 
+      // 下のメニューの「トーク」の合計も新しくする
+      const tabbar = document.getElementById("tabbar");
+      const latestTabbar = doc.getElementById("tabbar");
+      if (tabbar && latestTabbar && tabbar.innerHTML !== latestTabbar.innerHTML) {
+        tabbar.innerHTML = latestTabbar.innerHTML;
+      }
+
       const latest = doc.getElementById("messages");
       if (!latest || latest.innerHTML === lastHtml) return; // 変化なし
       lastHtml = latest.innerHTML;

@@ -3,12 +3,15 @@
 <body>
   <!-- 画面下のメニュー。ホーム・トーク・通知の全画面で読み込み、どこからでも行き来できるようにする -->
   <!-- ${active} はコントローラが渡す「今いる画面」の目印。一致したボタンだけ色を変える -->
-  <nav class="tabbar" th:fragment="nav">
+  <!-- id="tabbar" … トーク画面の3秒ごとの自動更新で、合計の数字も新しくするための目印（talk.js） -->
+  <nav class="tabbar" id="tabbar" th:fragment="nav">
     <a th:href="@{/}" class="tabbar__item" th:classappend="${active == 'home'} ? 'is-active'">
       <span class="tabbar__icon">🏠</span>ホーム
     </a>
     <a th:href="@{/talk}" class="tabbar__item" th:classappend="${active == 'talk'} ? 'is-active'">
-      <span class="tabbar__icon">💬</span>トーク
+      <!-- まだ読んでいないメッセージの合計（UnreadTotalInterceptor が渡す）。0件のときは出さない -->
+      <span class="tabbar__icon">💬<span class="tabbar__badge" th:if="${unreadTotal != null and unreadTotal > 0}"
+            th:text="${unreadTotal > 99} ? '99+' : ${unreadTotal}"></span></span>トーク
     </a>
     <a th:href="@{/notifications}" class="tabbar__item" th:classappend="${active == 'notice'} ? 'is-active'">
       <span class="tabbar__icon">🔔</span>通知

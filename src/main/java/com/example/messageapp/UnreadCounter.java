@@ -37,6 +37,16 @@ public class UnreadCounter {
         return result;
     }
 
+    // 全員分の合計（下のメニューの「トーク」に出す数）
+    // まだ読んでいないメッセージがあり得るのは、自分にメッセージを送ってきた人だけなので、その人たちを数える
+    public long totalFor(Long userId) {
+        long total = 0;
+        for (User sender : messages.findSendersTo(userId)) {
+            total += count(userId, sender.getId());
+        }
+        return total;
+    }
+
     // 1人分を数える
     // 数えるのは「相手から自分に来た」「送信取消されていない」「読んだ日時より後の」メッセージ
     // トークを削除していたら、削除した日時より前のものは数えない（画面に出ないため）

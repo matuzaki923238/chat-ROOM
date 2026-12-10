@@ -9,9 +9,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
 
     private final LoginInterceptor loginInterceptor;
+    private final UnreadTotalInterceptor unreadTotalInterceptor;
 
-    public WebConfig(LoginInterceptor loginInterceptor) {
+    public WebConfig(LoginInterceptor loginInterceptor, UnreadTotalInterceptor unreadTotalInterceptor) {
         this.loginInterceptor = loginInterceptor;
+        this.unreadTotalInterceptor = unreadTotalInterceptor;
     }
 
     @Override
@@ -25,5 +27,11 @@ public class WebConfig implements WebMvcConfigurer {
                 //   /js/**        … 画面の動き（JavaScript）。CSSと同じく守らなくてよい
                 //   /h2-console/** … データベースの中身を見る開発用の画面（ガイドに追加）
                 .excludePathPatterns("/login", "/css/**", "/js/**", "/error", "/h2-console/**");
+
+        // 下のメニューの「トーク」に出す、まだ読んでいない数の合計（UnreadTotalInterceptor）
+        // 画面（HTML）を作るときだけ動くので、CSS・JavaScript などは対象外にしておく
+        registry.addInterceptor(unreadTotalInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/css/**", "/js/**", "/h2-console/**");
     }
 }
