@@ -51,8 +51,13 @@
           <div th:each="m : ${messages}" class="message"
                th:classappend="${m.sender.id == currentUser.id} ? 'message--mine'">
             <!-- th:text は < や > を文字として表示するので、メッセージにHTMLを書かれても動かない -->
+            <!-- 吹き出しを押すと、下の「コピー」などのボタンが出る（talk.js） -->
             <p class="message__body" th:text="${m.body}"></p>
             <span class="message__time" th:text="${#temporals.format(m.createdAt, 'M/d HH:mm')}"></span>
+            <div class="message__actions">
+              <!-- コピーはブラウザの中だけで完結する（サーバーには何も送らない） -->
+              <button type="button" class="message__action" data-copy>コピー</button>
+            </div>
           </div>
         </div>
 
