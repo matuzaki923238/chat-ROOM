@@ -11,7 +11,7 @@
   <div th:replace="~{fragments/header :: header}"></div>
 
   <main class="content">
-    <!-- ユーザー名を変えたあとに1回だけ出る案内 -->
+    <!-- ユーザー名やパスワードを変えたあとに1回だけ出る案内 -->
     <p class="notice" th:if="${notice}" th:text="${notice}"></p>
 
     <!-- 自分のプロフィール。${currentUser} は CurrentUserAdvice が用意する -->
@@ -21,8 +21,12 @@
       <div class="profile__body">
         <p class="profile__name" th:text="${currentUser.name}"></p>
         <p class="profile__email" th:text="${currentUser.email}"></p>
-        <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
-        <a th:href="@{/profile/edit}" class="profile__edit">名前を変更</a>
+        <div class="profile__links">
+          <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
+          <a th:href="@{/profile/edit}" class="profile__edit">名前を変更</a>
+          <!-- パスワードの変更画面へ（PasswordChangeController） -->
+          <a th:href="@{/profile/password}" class="profile__edit">パスワードを変更</a>
+        </div>
       </div>
     </section>
 

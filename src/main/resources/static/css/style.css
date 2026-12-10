@@ -714,3 +714,15 @@ body.page--talk {
   margin: 0 16px 8px;
   text-align: left;
 }
+
+/* プロフィールの「名前を変更」「パスワードを変更」を横に並べる（狭いときは折り返す） */
+.profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile .profile__links .profile__edit {
+  margin-top: 0;
+}
