@@ -14,7 +14,9 @@
             th:text="${unreadTotal > 99} ? '99+' : ${unreadTotal}"></span></span>トーク
     </a>
     <a th:href="@{/notifications}" class="tabbar__item" th:classappend="${active == 'notice'} ? 'is-active'">
-      <span class="tabbar__icon">🔔</span>通知
+      <!-- 通知画面を最後に開いたあとに来た通知の数（UnreadTotalInterceptor が渡す）。0件のときは出さない -->
+      <span class="tabbar__icon">🔔<span class="tabbar__badge" th:if="${unseenNotices != null and unseenNotices > 0}"
+            th:text="${unseenNotices > 99} ? '99+' : ${unseenNotices}"></span></span>通知
     </a>
   </nav>
 </body>
