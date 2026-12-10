@@ -422,11 +422,6 @@ body.page .content {
 }
 
 /* 「名前を変更」は名前の下に置く */
-.profile .profile__edit {
-  display: inline-block;
-  margin-top: 8px;
-}
-
 /* 名前とメールアドレスは1行に収め、長いときは「…」で省略する */
 .profile__name,
 .profile__email {
@@ -715,18 +710,6 @@ body.page--talk {
   text-align: left;
 }
 
-/* プロフィールの「名前を変更」「パスワードを変更」を横に並べる（狭いときは折り返す） */
-.profile__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.profile .profile__links .profile__edit {
-  margin-top: 0;
-}
-
 /* ログイン画面：パスワード欄の下の小さなリンク「パスワードを変更」（右寄せ） */
 .login__link {
   display: block;
@@ -744,4 +727,60 @@ body.page--talk {
   background: #e8f5ee;
   color: #2f6f58;
   font-size: 14px;
+}
+
+/* ===== 歯車（設定）メニュー：ホームのプロフィールの右端 ===== */
+.settings {
+  position: relative; /* メニューを歯車のすぐ下に出すための基準 */
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.settings__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-sub);
+  list-style: none; /* <summary> の「▶」の印を消す */
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.settings__button::-webkit-details-marker {
+  display: none; /* Safari 用：「▶」の印を消す */
+}
+
+.settings__button:hover,
+.settings[open] .settings__button {
+  background: var(--color-bg);
+}
+
+/* 開いたときに出るメニュー */
+.settings__menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 10;
+  min-width: 180px;
+  padding: 6px 0;
+  background: var(--color-card);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.settings__item {
+  display: block;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.settings__item:hover {
+  background: var(--color-bg);
 }

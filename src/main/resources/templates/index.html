@@ -21,13 +21,19 @@
       <div class="profile__body">
         <p class="profile__name" th:text="${currentUser.name}"></p>
         <p class="profile__email" th:text="${currentUser.email}"></p>
-        <div class="profile__links">
-          <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
-          <a th:href="@{/profile/edit}" class="profile__edit">名前を変更</a>
-          <!-- パスワードの変更画面へ（PasswordChangeController） -->
-          <a th:href="@{/profile/password}" class="profile__edit">パスワードを変更</a>
-        </div>
       </div>
+
+      <!-- 歯車（設定）メニュー。押すと下に開き、もう一度押すと閉じる
+           <details> と <summary> はHTMLだけで開け閉めできる部品なので、JavaScript は使っていない -->
+      <details class="settings">
+        <summary class="settings__button" aria-label="設定">⚙</summary>
+        <nav class="settings__menu">
+          <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
+          <a th:href="@{/profile/edit}" class="settings__item">名前を変更</a>
+          <!-- パスワードの変更画面へ（PasswordChangeController） -->
+          <a th:href="@{/profile/password}" class="settings__item">パスワードを変更</a>
+        </nav>
+      </details>
     </section>
 
     <!-- 友だち一覧。${friends} は HomeController が渡す（自分が追加した友だち） -->
