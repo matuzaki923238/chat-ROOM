@@ -789,3 +789,28 @@ button.settings__item {
 .settings__item--danger {
   color: #c0392b;
 }
+
+/* ヘッダーの非常口マーク（ログアウト）。ボタンの枠や色を消して、絵だけを見せる */
+.header__user form {
+  margin: 0;
+  line-height: 0;
+}
+
+.header__exit {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.header__exit svg {
+  display: block;
+  border-radius: 4px;
+}
+
+.header__exit:hover svg,
+.header__exit:focus-visible svg {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
