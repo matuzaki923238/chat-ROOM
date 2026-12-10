@@ -19,6 +19,8 @@
            スマホでは右側が隠れるので、一覧の側に出す -->
       <p class="notice talk__alert" th:if="${partner == null and notice != null}" th:text="${notice}"></p>
       <p class="login__error talk__alert" th:if="${partner == null and alert != null}" th:text="${alert}"></p>
+      <!-- data-refresh … 相手を選んでいないときの自動更新の目印（refresh.js） -->
+      <div id="talk-list" data-refresh>
       <!-- id="talk-users" … 3秒ごとの自動更新で、数字も新しくするための目印（talk.js） -->
       <ul class="talk-users" id="talk-users" th:if="${!#lists.isEmpty(partners)}">
         <li th:each="u : ${partners}">
@@ -36,6 +38,7 @@
       <p class="empty" th:if="${#lists.isEmpty(partners)}">
         トークできる相手がいません。<a th:href="@{/friends/add}">友だちを追加する</a>
       </p>
+      </div>
     </aside>
 
     <!-- 右：選んだ相手とのトーク -->
@@ -99,6 +102,8 @@
 
   <div th:replace="~{fragments/nav :: nav}"></div>
 
+  <!-- 自動更新は、相手を選んでいるときは talk.js、一覧だけのときは refresh.js が行う -->
   <script th:if="${partner != null}" th:src="@{/js/talk.js}"></script>
+  <script th:if="${partner == null}" th:src="@{/js/refresh.js}"></script>
 </body>
 </html>

@@ -6,7 +6,8 @@
   <title>ユーザー名 | メッセージアプリ</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="page">
+<!-- data-refresh-url … 自動更新で読み込む先。入力エラーのあとはURLが /profile になり、読み直せないため -->
+<body class="page" th:attr="data-refresh-url=@{/profile/edit}">
   <div th:replace="~{fragments/header :: header}"></div>
 
   <main class="content">
@@ -30,5 +31,7 @@
   </main>
 
   <div th:replace="~{fragments/nav :: nav}"></div>
+  <!-- 3秒ごとに、data-refresh が付いた部分（下のメニューの数字など）を新しくする -->
+  <script th:src="@{/js/refresh.js}"></script>
 </body>
 </html>

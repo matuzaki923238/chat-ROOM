@@ -42,7 +42,8 @@
     </section>
 
     <!-- 友だち一覧。${friends} は HomeController が渡す（自分が追加した友だち） -->
-    <section>
+    <!-- data-refresh … 3秒ごとの自動更新で新しくする部分の目印（refresh.js） -->
+    <section id="friends" data-refresh>
       <div class="section-head">
         <h2 class="section-title">友だち <span th:text="${#lists.size(friends)}"></span></h2>
         <!-- 友だち追加画面へ（FriendsController） -->
@@ -70,6 +71,8 @@
 
   <!-- 画面下のメニュー（ホーム・トーク・通知） -->
   <div th:replace="~{fragments/nav :: nav}"></div>
+  <!-- 3秒ごとに、data-refresh が付いた部分（下のメニューの数字など）を新しくする -->
+  <script th:src="@{/js/refresh.js}"></script>
   <!-- 歯車メニューを、外を押したら・Escキーで閉じる -->
   <script th:src="@{/js/settings.js}"></script>
 </body>

@@ -17,6 +17,8 @@
     <p class="notice" th:if="${notice}" th:text="${notice}"></p>
     <p class="login__error" th:if="${alert}" th:text="${alert}"></p>
 
+    <!-- data-refresh … 3秒ごとの自動更新で新しくする部分の目印（refresh.js） -->
+    <div id="notices" data-refresh>
     <ul class="list notices" th:if="${!#lists.isEmpty(notices)}">
       <li th:each="n : ${notices}">
 
@@ -55,8 +57,11 @@
     </ul>
 
     <p class="empty" th:if="${#lists.isEmpty(notices)}">新しい通知はありません</p>
+    </div>
   </main>
 
   <div th:replace="~{fragments/nav :: nav}"></div>
+  <!-- 3秒ごとに、data-refresh が付いた部分（下のメニューの数字など）を新しくする -->
+  <script th:src="@{/js/refresh.js}"></script>
 </body>
 </html>
