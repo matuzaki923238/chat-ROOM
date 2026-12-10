@@ -29,9 +29,11 @@
 
 | メールアドレス | パスワード |
 |---|---|
-| `student1@example.com` | `password` |
-| `student2@example.com` | `password` |
-| `student3@example.com` | `password` |
+| `1@a` | `1` |
+| `2@a` | `2` |
+| `3@a` | `3` |
+
+打ちやすいように短くしてある、開発中だけのアカウントです。
 
 CSSやHTMLを書き換えたときは、アプリを止めてから起動し直すと反映されます。
 

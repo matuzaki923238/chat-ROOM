@@ -19,21 +19,22 @@ public class Seed implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // テスト用の利用者を3人登録する（2人目・3人目はホーム画面の「友だち」に出す用）
-        // パスワードは全員 "password"
-        createIfMissing("学生1", "student1@example.com");
-        createIfMissing("学生2", "student2@example.com");
-        createIfMissing("学生3", "student3@example.com");
+        // テスト用の利用者を3人登録する（2人目・3人目は友だち追加を試す用）
+        // 打ちやすいように短くしている。開発中だけのアカウントなので、本番では使わない
+        //   メールアドレス 1@a ／ パスワード 1（2人目は 2@a ／ 2、3人目は 3@a ／ 3）
+        createIfMissing("学生1", "1@a", "1");
+        createIfMissing("学生2", "2@a", "2");
+        createIfMissing("学生3", "3@a", "3");
     }
 
-    private void createIfMissing(String name, String email) {
+    private void createIfMissing(String name, String email, String password) {
         // すでに登録済みなら何もしない（起動するたびに増えないようにする）
         if (users.findByEmail(email).isEmpty()) {
             User u = new User();
             u.setName(name);
             u.setEmail(email);
-            // encoder.encode がハッシュ化。"password" という文字はそのまま保存しない
-            u.setPasswordDigest(encoder.encode("password"));
+            // encoder.encode がハッシュ化。パスワードの文字はそのまま保存しない
+            u.setPasswordDigest(encoder.encode(password));
             users.save(u);
         }
     }
