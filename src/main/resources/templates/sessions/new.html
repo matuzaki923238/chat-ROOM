@@ -16,6 +16,8 @@
     <form th:action="@{/login}" method="post" class="login__form">
       <!-- ログインに失敗したときだけ、エラー文を表示する -->
       <p class="login__error" th:if="${alert}" th:text="${alert}"></p>
+      <!-- 「パスワードを変更」から来たときの案内（SessionsController が出す） -->
+      <p class="login__notice" th:if="${notice}" th:text="${notice}"></p>
 
       <div class="field">
         <label for="email">メールアドレス</label>
@@ -29,6 +31,8 @@
         <!-- name="password" が、@RequestParam String password に届く -->
         <input id="password" type="password" name="password"
                autocomplete="current-password" required>
+        <!-- パスワード変更画面へ。ログインが必要なので、ログインしたあとにその画面へ進む -->
+        <a th:href="@{/profile/password}" class="login__link">パスワードを変更</a>
       </div>
 
       <button type="submit" class="button">ログイン</button>
