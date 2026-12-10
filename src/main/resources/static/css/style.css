@@ -695,3 +695,22 @@ body.page--talk {
   background: rgba(0, 0, 0, 0.05);
   border-radius: 999px;
 }
+
+/* トークの上の帯：相手の名前を左、「トーク削除」を右に寄せる */
+.talk__partner {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.talk__head form {
+  margin: 0;
+}
+
+/* トーク画面の案内・エラーの余白 */
+.talk .talk__alert {
+  margin: 0 16px 8px;
+  text-align: left;
+}

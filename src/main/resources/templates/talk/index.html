@@ -15,6 +15,10 @@
     <!-- 左：トークできる相手の一覧（${partners} は TalkController が渡す） -->
     <aside class="talk__list">
       <h2 class="talk__list-title">トーク</h2>
+      <!-- 一覧だけのときの案内（「〇〇とのトークを削除しました」「その相手とはトークできません」）
+           スマホでは右側が隠れるので、一覧の側に出す -->
+      <p class="notice talk__alert" th:if="${partner == null and notice != null}" th:text="${notice}"></p>
+      <p class="login__error talk__alert" th:if="${partner == null and alert != null}" th:text="${alert}"></p>
       <ul class="talk-users" th:if="${!#lists.isEmpty(partners)}">
         <li th:each="u : ${partners}">
           <!-- @{/talk/{id}(id=${u.id})} は /talk/2 のようなURLになる。選んでいる相手は色を変える -->
@@ -32,7 +36,8 @@
 
     <!-- 右：選んだ相手とのトーク -->
     <section class="talk__room">
-      <p class="login__error talk__alert" th:if="${alert}" th:text="${alert}"></p>
+      <!-- 相手を選んでいるときのエラー（「このメッセージは取り消せません」など） -->
+      <p class="login__error talk__alert" th:if="${partner != null and alert != null}" th:text="${alert}"></p>
 
       <!-- まだ相手を選んでいないとき -->
       <p class="talk__placeholder" th:if="${partner == null}">左の一覧から、トークする相手を選んでください</p>
@@ -41,7 +46,12 @@
         <div class="talk__head">
           <!-- スマホのときだけ出る「一覧に戻る」ボタン -->
           <a th:href="@{/talk}" class="talk__back" aria-label="トーク一覧に戻る">‹</a>
-          <span th:text="${partner.name}"></span>
+          <span class="talk__partner" th:text="${partner.name}"></span>
+          <!-- トーク削除。自分の画面から消えるだけで、相手の画面には残る。押すと確認を出す（talk.js） -->
+          <form th:action="@{/talk/{id}/delete(id=${partner.id})}" method="post"
+                data-confirm="このトークを削除しますか？自分の画面からメッセージが消えます（相手の画面には残ります）">
+            <button type="submit" class="message__action message__action--danger">トーク削除</button>
+          </form>
         </div>
 
         <!-- メッセージ一覧。id="messages" の中身を talk.js が3秒ごとに新しくする -->

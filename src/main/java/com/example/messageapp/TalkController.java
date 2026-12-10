@@ -17,6 +17,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 //   GET  /talk        … 一覧だけ（右側は「相手を選んでください」）
 //   GET  /talk/{id}   … 番号 id の相手とのトークを開く
 //   POST /talk/{id}   … 番号 id の相手にメッセージを送る
+//   POST /talk/{id}/messages/{mid}/unsend … 自分のメッセージの送信を取り消す
+//   POST /talk/{id}/delete … 番号 id の相手とのトークを、自分の画面から削除する
 @Controller
 public class TalkController {
 
@@ -25,18 +27,20 @@ public class TalkController {
     private final UserRepository users;
     private final FriendshipRepository friendships;
     private final MessageRepository messages;
+    private final TalkDeletionRepository deletions;
 
     public TalkController(UserRepository users, FriendshipRepository friendships,
-                          MessageRepository messages) {
+                          MessageRepository messages, TalkDeletionRepository deletions) {
         this.users = users;
         this.friendships = friendships;
         this.messages = messages;
+        this.deletions = deletions;
     }
 
     // トーク一覧だけを表示する
     @GetMapping("/talk")
     public String index(@SessionAttribute("userId") Long userId, Model model) {
-        model.addAttribute("partners", partnersOf(userId));
+        model.addAttribute("partners", listedPartners(userId));
         model.addAttribute("active", "talk"); // 下のメニューで「トーク」を選択中にする
         return "talk/index";
     }
@@ -46,16 +50,20 @@ public class TalkController {
     public String show(@SessionAttribute("userId") Long userId,
                        @PathVariable Long partnerId,
                        Model model, RedirectAttributes redirect) {
-        List<User> partners = partnersOf(userId);
-        Optional<User> partner = find(partners, partnerId);
+        Optional<User> partner = find(partnersOf(userId), partnerId);
         if (partner.isEmpty()) {
             // URLの番号を書き換えて、関係のない人のトークを見ようとした場合など
             redirect.addFlashAttribute("alert", "その相手とはトークできません");
             return "redirect:/talk";
         }
-        model.addAttribute("partners", partners);
+        // 左の一覧。削除したトークをホームの友だち一覧から開き直したときは、一覧の先頭に出して選択中にする
+        List<User> listed = listedPartners(userId);
+        if (find(listed, partnerId).isEmpty()) {
+            listed.add(0, partner.get());
+        }
+        model.addAttribute("partners", listed);
         model.addAttribute("partner", partner.get());
-        model.addAttribute("messages", messages.findConversation(userId, partnerId));
+        model.addAttribute("messages", visibleConversation(userId, partnerId));
         model.addAttribute("active", "talk");
         return "talk/index";
     }
@@ -114,6 +122,55 @@ public class TalkController {
         message.unsend();
         messages.save(message);
         return "redirect:/talk/" + partnerId;
+    }
+
+    // トーク削除ボタンが押されたとき
+    // メッセージは消さず、「いつ削除したか」を記録するだけ。相手の画面のトークはそのまま残る
+    @PostMapping("/talk/{partnerId}/delete")
+    public String delete(@SessionAttribute("userId") Long userId,
+                         @PathVariable Long partnerId,
+                         RedirectAttributes redirect) {
+        Optional<User> partner = find(partnersOf(userId), partnerId);
+        if (partner.isEmpty()) {
+            redirect.addFlashAttribute("alert", "その相手とはトークできません");
+            return "redirect:/talk";
+        }
+        // すでに削除したことがあれば日時を今に更新、無ければ新しく記録する
+        Optional<TalkDeletion> existing = deletions.findByUserIdAndPartnerId(userId, partnerId);
+        if (existing.isPresent()) {
+            existing.get().renew();
+            deletions.save(existing.get());
+        } else {
+            User me = users.findById(userId).orElseThrow();
+            deletions.save(new TalkDeletion(me, partner.get()));
+        }
+        redirect.addFlashAttribute("notice", partner.get().getName() + "とのトークを削除しました");
+        return "redirect:/talk";
+    }
+
+    // 自分に見せるトーク = 2人の間のメッセージのうち、自分がトークを削除した日時より後のものだけ
+    private List<Message> visibleConversation(Long userId, Long partnerId) {
+        List<Message> all = messages.findConversation(userId, partnerId);
+        Optional<TalkDeletion> deletion = deletions.findByUserIdAndPartnerId(userId, partnerId);
+        if (deletion.isEmpty()) {
+            return all;
+        }
+        return all.stream()
+                .filter(m -> m.getCreatedAt().isAfter(deletion.get().getDeletedAt()))
+                .toList();
+    }
+
+    // 左の一覧に出す相手 = トークできる相手から、「削除して、その後メッセージが無い」相手を除いたもの
+    // （削除したあとに相手からメッセージが来たら、また一覧に出る）
+    private List<User> listedPartners(Long userId) {
+        List<User> result = new ArrayList<>();
+        for (User p : partnersOf(userId)) {
+            boolean deleted = deletions.findByUserIdAndPartnerId(userId, p.getId()).isPresent();
+            if (!deleted || !visibleConversation(userId, p.getId()).isEmpty()) {
+                result.add(p);
+            }
+        }
+        return result;
     }
 
     // トークできる相手 = 自分が友だちに追加した人 ＋ 自分にメッセージを送ってきた人
