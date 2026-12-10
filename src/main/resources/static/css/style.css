@@ -784,3 +784,23 @@ body.page--talk {
 .settings__item:hover {
   background: var(--color-bg);
 }
+
+/* 歯車メニューのログアウト：ボタンをほかの項目（リンク）と同じ見た目にし、線で区切って赤い文字にする */
+.settings__form {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid #e5e9e7;
+}
+
+button.settings__item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.settings__item--danger {
+  color: #c0392b;
+}
