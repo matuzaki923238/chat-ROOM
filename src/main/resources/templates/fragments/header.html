@@ -1,27 +1,22 @@
 <!doctype html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <body>
-  <!-- 全画面で読み込む共通ヘッダー（アプリ名、ログイン中の人の名前、非常口マークのログアウト） -->
+  <!-- 全画面で読み込む共通ヘッダー（アプリ名、ログイン中の人の名前、「[→」マークのログアウト） -->
   <header class="header" th:fragment="header">
     <span class="header__title">メッセージアプリ</span>
     <div class="header__user" th:if="${currentUser != null}">
       <!-- CurrentUserAdvice が用意した、ログイン中の利用者の名前 -->
       <span th:text="${currentUser.name} + 'さん'"></span>
-      <!-- 非常口マークのログアウト。どの画面からでも、すぐにログアウトできる「出口」
+      <!-- 「[→」マークのログアウト。どの画面からでも、すぐにログアウトできる「出口」
            ログアウトはPOSTで送る（リンクのGETでは送らない）。文字が無いので aria-label と title で「ログアウト」と伝える -->
       <form th:action="@{/logout}" method="post">
         <button type="submit" class="header__exit" aria-label="ログアウト" title="ログアウト">
-          <!-- 非常口の絵（緑の板に、ドアへ走っていく人）。SVG は図形を文字のように書いて絵にする仕組み -->
-          <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">
-            <rect x="0" y="0" width="40" height="28" rx="4" fill="#ffffff"/>
-            <rect x="2.5" y="2.5" width="35" height="23" rx="2.5" fill="#0f8f72"/>
-            <!-- ドア（右側の白い四角と、中の緑の入口） -->
-            <rect x="25" y="5" width="10" height="18" fill="#ffffff"/>
-            <rect x="27" y="7" width="6" height="16" fill="#0f8f72"/>
-            <!-- 走る人（左から右のドアへ） -->
-            <circle cx="16" cy="7" r="2.3" fill="#ffffff"/>
-            <path d="M15 10 L12.5 16 M15 10 L19 12.5 L22 11 M15 10 L10 12 M12.5 16 L17 18.5 L16.5 23 M12.5 16 L9 20 L6 20"
-                  stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- 出口の絵「[→」：左の [ が部屋（このアプリ）、→ が外へ出ていく矢印。SVG は図形を文字で書いて絵にする仕組み -->
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"
+               fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 4 H5 V20 H10"/>
+            <path d="M10 12 H20"/>
+            <path d="M16 8 L20 12 L16 16"/>
           </svg>
         </button>
       </form>

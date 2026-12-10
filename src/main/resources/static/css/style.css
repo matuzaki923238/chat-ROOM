@@ -790,27 +790,28 @@ button.settings__item {
   color: #c0392b;
 }
 
-/* ヘッダーの非常口マーク（ログアウト）。ボタンの枠や色を消して、絵だけを見せる */
+/* ヘッダーの「[→」マーク（ログアウト）。ボタンの枠を消して、白い線の絵だけを見せる */
 .header__user form {
   margin: 0;
   line-height: 0;
 }
 
 .header__exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   padding: 0;
+  color: #fff; /* 絵の線の色（SVG の currentColor がこの色になる） */
   background: none;
   border: none;
+  border-radius: 8px;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.header__exit svg {
-  display: block;
-  border-radius: 4px;
-}
-
-.header__exit:hover svg,
-.header__exit:focus-visible svg {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
+.header__exit:hover,
+.header__exit:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
 }
