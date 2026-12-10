@@ -12,4 +12,7 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
 
     // すでに友だちかどうか（同じ人を2回追加しないためのチェック）
     boolean existsByUserIdAndFriendId(Long userId, Long friendId);
+
+    // 自分を友だちに追加した人の記録を、新しい順に取り出す（通知画面）
+    List<Friendship> findByFriendIdOrderByIdDesc(Long friendId);
 }

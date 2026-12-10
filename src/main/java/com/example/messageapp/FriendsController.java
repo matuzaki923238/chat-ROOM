@@ -57,7 +57,11 @@ public class FriendsController {
     @PostMapping("/friends")
     public String add(@SessionAttribute("userId") Long userId,
                       @RequestParam Long friendId,
+                      @RequestParam(required = false) String back,
                       RedirectAttributes redirect) {
+        // 追加したあとに戻る画面。通知画面の「追加」ボタンから来たときは通知画面に戻す
+        // （戻り先は決まった値だけを受け付ける。画面から好きなURLを渡されて、外のサイトに飛ばされないように）
+        String after = "notifications".equals(back) ? "redirect:/notifications" : "redirect:/";
         // 画面から来た番号は書き換えられているかもしれないので、サーバー側でもう一度チェックする
         User friend = users.findById(friendId).orElse(null);
         if (friend == null || friend.getId().equals(userId)) {
@@ -66,7 +70,7 @@ public class FriendsController {
         }
         if (friendships.existsByUserIdAndFriendId(userId, friendId)) {
             redirect.addFlashAttribute("notice", friend.getName() + "さんはすでに友だちです");
-            return "redirect:/";
+            return after;
         }
 
         // 「自分」はセッションの userId から決める（画面からは受け取らない）
@@ -74,6 +78,6 @@ public class FriendsController {
         friendships.save(new Friendship(me, friend));
 
         redirect.addFlashAttribute("notice", friend.getName() + "さんを友だちに追加しました");
-        return "redirect:/";
+        return after;
     }
 }

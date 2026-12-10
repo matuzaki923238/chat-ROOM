@@ -47,10 +47,10 @@ public class UnreadCounter {
         return total;
     }
 
-    // 1人分を数える
+    // 1人分を数える（通知画面でも使うので public にしている）
     // 数えるのは「相手から自分に来た」「送信取消されていない」「読んだ日時より後の」メッセージ
     // トークを削除していたら、削除した日時より前のものは数えない（画面に出ないため）
-    private long count(Long userId, Long partnerId) {
+    public long count(Long userId, Long partnerId) {
         LocalDateTime since = null;
         Optional<TalkRead> read = reads.findByUserIdAndPartnerId(userId, partnerId);
         if (read.isPresent()) {

@@ -2,6 +2,7 @@ package com.example.messageapp;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -23,6 +24,10 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     // 自分にメッセージを送ってきた人（友だちに追加していなくても、トーク一覧に出すため）
     @Query("select distinct m.sender from Message m where m.receiver.id = :me")
     List<User> findSendersTo(@Param("me") Long me);
+
+    // from さんから to さんに来た、送信取消されていないメッセージのうち、いちばん新しいもの（通知画面）
+    // メソッド名の意味：findFirst（1件だけ）By 送った人 And 受け取った人 And 取消日時が空 OrderBy 日時の新しい順
+    Optional<Message> findFirstBySenderIdAndReceiverIdAndUnsentAtIsNullOrderByCreatedAtDescIdDesc(Long from, Long to);
 
     // まだ読んでいない数を数えるための検索（UnreadCounter で使う）
     // from さんから to さんに来た、送信取消されていないメッセージの数

@@ -1,5 +1,7 @@
 package com.example.messageapp;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -30,6 +32,10 @@ public class Friendship {
     @ManyToOne(optional = false)
     private User friend;
 
+    // 追加した日時（通知画面に「いつ追加されたか」を出すため）
+    // この列を足す前に追加した友だちは、日時が空（null）のまま
+    private LocalDateTime createdAt;
+
     protected Friendship() {
         // JPA（データベースから読み込むとき）用
     }
@@ -37,6 +43,7 @@ public class Friendship {
     public Friendship(User user, User friend) {
         this.user = user;
         this.friend = friend;
+        this.createdAt = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -49,5 +56,9 @@ public class Friendship {
 
     public User getFriend() {
         return friend;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 }
