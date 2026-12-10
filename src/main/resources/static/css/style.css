@@ -142,7 +142,7 @@ body.page {
   padding: 0;
 }
 
-/* 全画面共通のヘッダー（名前とログアウト） */
+/* 全画面共通のヘッダー（アプリ名と名前） */
 .header {
   display: flex;
   align-items: center;
@@ -162,20 +162,6 @@ body.page {
   align-items: center;
   gap: 12px;
   font-size: 14px;
-}
-
-.header__user form {
-  margin: 0;
-}
-
-.header__logout {
-  padding: 6px 12px;
-  font-size: 13px;
-  color: var(--color-main);
-  background: #fff;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
 }
 
 .content {
@@ -403,13 +389,12 @@ body.page .content {
 
 /* ===== スマホなど画面が狭いときの調整 ===== */
 
-/* ヘッダーの文字やボタンが途中で折り返さないようにする */
-.header__user span,
-.header__logout {
+/* ヘッダーの名前が途中で折り返さないようにする */
+.header__user span {
   white-space: nowrap;
 }
 
-/* 幅が足りないときは、タイトルの方を「…」で省略して、名前とログアウトを優先して見せる */
+/* 幅が足りないときは、タイトルの方を「…」で省略して、名前を優先して見せる */
 .header__title {
   min-width: 0;
   overflow: hidden;

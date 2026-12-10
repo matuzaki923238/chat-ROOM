@@ -33,7 +33,7 @@
           <!-- パスワードの変更画面へ（PasswordChangeController） -->
           <a th:href="@{/profile/password}" class="settings__item">パスワードを変更</a>
           <!-- ログアウト。ログイン状態を消す操作なので、リンク（GET）ではなくフォーム（POST）で送る
-               （ヘッダーのログアウトボタンと同じ POST /logout） -->
+               （SessionsController の POST /logout。ログアウトはこのメニューにだけ置いている） -->
           <form th:action="@{/logout}" method="post" class="settings__form">
             <button type="submit" class="settings__item settings__item--danger">ログアウト</button>
           </form>
