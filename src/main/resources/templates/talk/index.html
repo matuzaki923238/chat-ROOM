@@ -19,13 +19,17 @@
            スマホでは右側が隠れるので、一覧の側に出す -->
       <p class="notice talk__alert" th:if="${partner == null and notice != null}" th:text="${notice}"></p>
       <p class="login__error talk__alert" th:if="${partner == null and alert != null}" th:text="${alert}"></p>
-      <ul class="talk-users" th:if="${!#lists.isEmpty(partners)}">
+      <!-- id="talk-users" … 3秒ごとの自動更新で、数字も新しくするための目印（talk.js） -->
+      <ul class="talk-users" id="talk-users" th:if="${!#lists.isEmpty(partners)}">
         <li th:each="u : ${partners}">
           <!-- @{/talk/{id}(id=${u.id})} は /talk/2 のようなURLになる。選んでいる相手は色を変える -->
           <a th:href="@{/talk/{id}(id=${u.id})}" class="talk-users__item"
              th:classappend="${partner != null and partner.id == u.id} ? 'is-active'">
             <div class="avatar" th:text="${#strings.substring(u.name, 0, 1)}"></div>
             <span class="list__name" th:text="${u.name}"></span>
+            <!-- まだ読んでいないメッセージの数。0件のときは出さない。100件以上は「99+」 -->
+            <span class="unread-badge" th:if="${unread.containsKey(u.id)}"
+                  th:text="${unread.get(u.id) > 99} ? '99+' : ${unread.get(u.id)}"></span>
           </a>
         </li>
       </ul>

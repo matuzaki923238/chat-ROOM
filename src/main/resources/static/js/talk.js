@@ -96,6 +96,13 @@
       const res = await fetch(location.href);
       if (!res.ok || res.redirected) return; // ログアウトされた場合などは何もしない
       const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+      // 左の一覧（ほかの人から来た、まだ読んでいない数）も新しくする
+      const list = document.getElementById("talk-users");
+      const latestList = doc.getElementById("talk-users");
+      if (list && latestList && list.innerHTML !== latestList.innerHTML) {
+        list.innerHTML = latestList.innerHTML;
+      }
+
       const latest = doc.getElementById("messages");
       if (!latest || latest.innerHTML === lastHtml) return; // 変化なし
       lastHtml = latest.innerHTML;

@@ -56,6 +56,9 @@
           <a th:href="@{/talk/{id}(id=${friend.id})}" class="list__item">
             <div class="avatar" th:text="${#strings.substring(friend.name, 0, 1)}"></div>
             <span class="list__name" th:text="${friend.name}"></span>
+            <!-- まだ読んでいないメッセージの数。0件のときは出さない。100件以上は「99+」 -->
+            <span class="unread-badge" th:if="${unread.containsKey(friend.id)}"
+                  th:text="${unread.get(friend.id) > 99} ? '99+' : ${unread.get(friend.id)}"></span>
           </a>
         </li>
       </ul>

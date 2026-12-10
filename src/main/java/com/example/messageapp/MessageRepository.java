@@ -1,5 +1,6 @@
 package com.example.messageapp;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,4 +23,21 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     // 自分にメッセージを送ってきた人（友だちに追加していなくても、トーク一覧に出すため）
     @Query("select distinct m.sender from Message m where m.receiver.id = :me")
     List<User> findSendersTo(@Param("me") Long me);
+
+    // まだ読んでいない数を数えるための検索（UnreadCounter で使う）
+    // from さんから to さんに来た、送信取消されていないメッセージの数
+    @Query("""
+            select count(m) from Message m
+            where m.sender.id = :from and m.receiver.id = :to and m.unsentAt is null
+            """)
+    long countReceived(@Param("from") Long from, @Param("to") Long to);
+
+    // 上と同じで、since（読んだ日時）より後に来たものだけ
+    @Query("""
+            select count(m) from Message m
+            where m.sender.id = :from and m.receiver.id = :to and m.unsentAt is null
+              and m.createdAt > :since
+            """)
+    long countReceivedAfter(@Param("from") Long from, @Param("to") Long to,
+                              @Param("since") LocalDateTime since);
 }

@@ -14,10 +14,13 @@ public class HomeController {
 
     private final UserRepository users;
     private final FriendshipRepository friendships;
+    private final UnreadCounter unreadCounter;
 
-    public HomeController(UserRepository users, FriendshipRepository friendships) {
+    public HomeController(UserRepository users, FriendshipRepository friendships,
+                          UnreadCounter unreadCounter) {
         this.users = users;
         this.friendships = friendships;
+        this.unreadCounter = unreadCounter;
     }
 
     // @SessionAttribute("userId") … ログインのときにセッションに保存した利用者の番号を受け取る
@@ -36,6 +39,8 @@ public class HomeController {
                 .map(Friendship::getFriend)
                 .toList();
         model.addAttribute("friends", friends);
+        // 友だちごとの、まだ読んでいないメッセージの数（名前の右に数字で出す）
+        model.addAttribute("unread", unreadCounter.countFor(userId, friends));
         // 下のメニューで「ホーム」を選択中の色にするための目印
         model.addAttribute("active", "home");
         return "index";

@@ -28,19 +28,27 @@ public class TalkController {
     private final FriendshipRepository friendships;
     private final MessageRepository messages;
     private final TalkDeletionRepository deletions;
+    private final TalkReadRepository reads;
+    private final UnreadCounter unreadCounter;
 
     public TalkController(UserRepository users, FriendshipRepository friendships,
-                          MessageRepository messages, TalkDeletionRepository deletions) {
+                          MessageRepository messages, TalkDeletionRepository deletions,
+                          TalkReadRepository reads, UnreadCounter unreadCounter) {
         this.users = users;
         this.friendships = friendships;
         this.messages = messages;
         this.deletions = deletions;
+        this.reads = reads;
+        this.unreadCounter = unreadCounter;
     }
 
     // トーク一覧だけを表示する
     @GetMapping("/talk")
     public String index(@SessionAttribute("userId") Long userId, Model model) {
-        model.addAttribute("partners", listedPartners(userId));
+        List<User> listed = listedPartners(userId);
+        model.addAttribute("partners", listed);
+        // 相手ごとの、まだ読んでいないメッセージの数（名前の右に数字で出す）
+        model.addAttribute("unread", unreadCounter.countFor(userId, listed));
         model.addAttribute("active", "talk"); // 下のメニューで「トーク」を選択中にする
         return "talk/index";
     }
@@ -56,12 +64,17 @@ public class TalkController {
             redirect.addFlashAttribute("alert", "その相手とはトークできません");
             return "redirect:/talk";
         }
+        // トークを開いたので「ここまで読んだ」と記録する（この相手の数字が消える）
+        // 3秒ごとの自動更新もこの画面を読み直すので、開いている間に来たメッセージも読んだことになる
+        markRead(userId, partner.get());
+
         // 左の一覧。削除したトークをホームの友だち一覧から開き直したときは、一覧の先頭に出して選択中にする
         List<User> listed = listedPartners(userId);
         if (find(listed, partnerId).isEmpty()) {
             listed.add(0, partner.get());
         }
         model.addAttribute("partners", listed);
+        model.addAttribute("unread", unreadCounter.countFor(userId, listed));
         model.addAttribute("partner", partner.get());
         model.addAttribute("messages", visibleConversation(userId, partnerId));
         model.addAttribute("active", "talk");
@@ -146,6 +159,18 @@ public class TalkController {
         }
         redirect.addFlashAttribute("notice", partner.get().getName() + "とのトークを削除しました");
         return "redirect:/talk";
+    }
+
+    // 「ここまで読んだ」の記録。すでにあれば日時を今に更新、無ければ新しく作る
+    private void markRead(Long userId, User partner) {
+        Optional<TalkRead> existing = reads.findByUserIdAndPartnerId(userId, partner.getId());
+        if (existing.isPresent()) {
+            existing.get().renew();
+            reads.save(existing.get());
+        } else {
+            User me = users.findById(userId).orElseThrow();
+            reads.save(new TalkRead(me, partner));
+        }
     }
 
     // 自分に見せるトーク = 2人の間のメッセージのうち、自分がトークを削除した日時より後のものだけ

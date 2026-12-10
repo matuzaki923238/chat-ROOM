@@ -815,3 +815,23 @@ button.settings__item {
 .header__exit:focus-visible {
   background: rgba(255, 255, 255, 0.2);
 }
+
+/* ===== まだ読んでいないメッセージの数（名前の右の緑の丸） ===== */
+.list__name {
+  flex: 1; /* 名前を広げて、数字を右端に寄せる */
+  min-width: 0;
+}
+
+.unread-badge {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 22px;
+  text-align: center;
+  color: #fff;
+  background: var(--color-main);
+  border-radius: 999px;
+}
