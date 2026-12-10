@@ -36,6 +36,9 @@ public class Message {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    // 送信を取り消した日時。取り消していなければ空（null）
+    private LocalDateTime unsentAt;
+
     protected Message() {
         // JPA（データベースから読み込むとき）用
     }
@@ -65,5 +68,21 @@ public class Message {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getUnsentAt() {
+        return unsentAt;
+    }
+
+    // 送信を取り消したかどうか（画面では ${m.unsent} で使える）
+    public boolean isUnsent() {
+        return unsentAt != null;
+    }
+
+    // 送信を取り消す。行は残して「取り消した」印を付け、本文は空にする
+    // （本文をデータベースに残さないので、取り消したメッセージはだれにも読めなくなる）
+    public void unsend() {
+        this.unsentAt = LocalDateTime.now();
+        this.body = "";
     }
 }

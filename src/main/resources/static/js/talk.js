@@ -1,7 +1,8 @@
 // トーク画面の動き
 //   1. 開いたときに、いちばん新しいメッセージ（いちばん下）まで自動でスクロールする
 //   2. Enter で送信、Shift + Enter で改行
-//   3. 吹き出しを押すと「コピー」などのボタンを出す。「コピー」で本文をコピーする
+//   3. 吹き出しを押すと「コピー」「送信取消」のボタンを出す。「コピー」で本文をコピーする
+//      「送信取消」は押したときに確認を出す
 //   4. 3秒ごとに新しいメッセージが来ていないか確かめて、来ていたら表示する
 (function () {
   const box = document.getElementById("messages");
@@ -43,6 +44,14 @@
       const wasOpen = message.classList.contains("is-open");
       closeMenus();                                   // ほかの吹き出しのボタンは閉じる
       if (!wasOpen) message.classList.add("is-open"); // 押した吹き出しのボタンを開く（もう一度押すと閉じる）
+    }
+  });
+
+  // 「送信取消」など data-confirm が付いたフォームは、送る前に確認する。「キャンセル」なら送らない
+  document.addEventListener("submit", function (e) {
+    const message = e.target.dataset.confirm;
+    if (message && !confirm(message)) {
+      e.preventDefault();
     }
   });
 

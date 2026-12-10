@@ -684,3 +684,14 @@ body.page--talk {
   border-radius: 999px;
   pointer-events: none;
 }
+
+/* 送信を取り消したメッセージの跡（真ん中に小さく出す） */
+.message-unsent {
+  align-self: center;
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--color-sub);
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 999px;
+}

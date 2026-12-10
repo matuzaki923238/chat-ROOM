@@ -94,6 +94,28 @@ public class TalkController {
         return "redirect:/talk/" + partnerId;
     }
 
+    // 送信取消ボタンが押されたとき
+    //   POST /talk/{相手の番号}/messages/{メッセージの番号}/unsend
+    @PostMapping("/talk/{partnerId}/messages/{messageId}/unsend")
+    public String unsend(@SessionAttribute("userId") Long userId,
+                         @PathVariable Long partnerId,
+                         @PathVariable Long messageId,
+                         RedirectAttributes redirect) {
+        Message message = messages.findById(messageId).orElse(null);
+        // 取り消せるのは「自分が送った」「この相手とのトークの」「まだ取り消していない」メッセージだけ
+        // （番号は書き換えられるので、他人のメッセージや別のトークのメッセージを消されないようにサーバーで確かめる）
+        if (message == null
+                || !message.getSender().getId().equals(userId)
+                || !message.getReceiver().getId().equals(partnerId)
+                || message.isUnsent()) {
+            redirect.addFlashAttribute("alert", "このメッセージは取り消せません");
+            return "redirect:/talk/" + partnerId;
+        }
+        message.unsend();
+        messages.save(message);
+        return "redirect:/talk/" + partnerId;
+    }
+
     // トークできる相手 = 自分が友だちに追加した人 ＋ 自分にメッセージを送ってきた人
     // （LINEのように、相手から先にメッセージが来たら、追加していなくても返信できる）
     private List<User> partnersOf(Long userId) {

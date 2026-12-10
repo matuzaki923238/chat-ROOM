@@ -48,17 +48,29 @@
         <div class="messages" id="messages">
           <p class="empty" th:if="${#lists.isEmpty(messages)}">まだメッセージはありません。最初のメッセージを送ってみましょう</p>
           <!-- 自分が送ったものには message--mine を付けて、右側・緑色にする -->
-          <div th:each="m : ${messages}" class="message"
-               th:classappend="${m.sender.id == currentUser.id} ? 'message--mine'">
-            <!-- th:text は < や > を文字として表示するので、メッセージにHTMLを書かれても動かない -->
-            <!-- 吹き出しを押すと、下の「コピー」などのボタンが出る（talk.js） -->
-            <p class="message__body" th:text="${m.body}"></p>
-            <span class="message__time" th:text="${#temporals.format(m.createdAt, 'M/d HH:mm')}"></span>
-            <div class="message__actions">
-              <!-- コピーはブラウザの中だけで完結する（サーバーには何も送らない） -->
-              <button type="button" class="message__action" data-copy>コピー</button>
+          <!-- 送信を取り消したメッセージは、吹き出しの代わりに案内文だけを出す -->
+          <th:block th:each="m : ${messages}">
+            <p class="message-unsent" th:if="${m.unsent}"
+               th:text="${m.sender.id == currentUser.id} ? 'メッセージの送信を取り消しました' : ${m.sender.name} + 'がメッセージの送信を取り消しました'"></p>
+
+            <div th:unless="${m.unsent}" class="message"
+                 th:classappend="${m.sender.id == currentUser.id} ? 'message--mine'">
+              <!-- th:text は < や > を文字として表示するので、メッセージにHTMLを書かれても動かない -->
+              <!-- 吹き出しを押すと、下の「コピー」などのボタンが出る（talk.js） -->
+              <p class="message__body" th:text="${m.body}"></p>
+              <span class="message__time" th:text="${#temporals.format(m.createdAt, 'M/d HH:mm')}"></span>
+              <div class="message__actions">
+                <!-- コピーはブラウザの中だけで完結する（サーバーには何も送らない） -->
+                <button type="button" class="message__action" data-copy>コピー</button>
+                <!-- 送信取消は自分のメッセージにだけ出す。押すと確認してから送る（talk.js の data-confirm） -->
+                <form th:if="${m.sender.id == currentUser.id}"
+                      th:action="@{/talk/{pid}/messages/{mid}/unsend(pid=${partner.id}, mid=${m.id})}"
+                      method="post" data-confirm="このメッセージの送信を取り消しますか？相手の画面からも消えます">
+                  <button type="submit" class="message__action message__action--danger">送信取消</button>
+                </form>
+              </div>
             </div>
-          </div>
+          </th:block>
         </div>
 
         <!-- 送信フォーム。Enterで送信、Shift + Enterで改行（talk.js） -->
