@@ -62,5 +62,7 @@
 
   <!-- 画面下のメニュー（ホーム・トーク・通知） -->
   <div th:replace="~{fragments/nav :: nav}"></div>
+  <!-- 歯車メニューを、外を押したら・Escキーで閉じる -->
+  <script th:src="@{/js/settings.js}"></script>
 </body>
 </html>
