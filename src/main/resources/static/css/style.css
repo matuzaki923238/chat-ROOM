@@ -434,3 +434,203 @@ body.page .content {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ===== トーク画面 ===== */
+
+:root {
+  /* 左の一覧の幅。ここを変えると左右の割合が変わる（例：33% にすると一覧が3分の1） */
+  --talk-list-width: 66.666%;
+  /* 画面下のメニューの高さ（トーク画面が下のメニューに隠れないようにするため） */
+  --tabbar-height: 68px;
+}
+
+/* トーク画面だけは、画面の高さいっぱいを使い、メッセージ部分だけをスクロールさせる */
+body.page--talk {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* ログイン画面用の「中央寄せ」を打ち消して、横幅いっぱいに広げる */
+  justify-content: flex-start;
+  height: 100vh;
+  height: 100dvh; /* スマホのアドレスバーの分も正しく計算する */
+  padding-bottom: var(--tabbar-height);
+}
+
+.talk {
+  flex: 1;
+  min-height: 0; /* これが無いと、中身が多いときに画面からはみ出す */
+  display: flex;
+}
+
+/* 左：相手の一覧 */
+.talk__list {
+  flex: 0 0 var(--talk-list-width);
+  overflow-y: auto;
+  background: var(--color-card);
+  border-right: 1px solid var(--color-border);
+}
+
+.talk__list-title {
+  margin: 0;
+  padding: 16px;
+  font-size: 16px;
+}
+
+.talk__list .empty {
+  padding: 0 16px;
+}
+
+.talk-users {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.talk-users__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.talk-users__item:hover {
+  background: #f9fbfa;
+}
+
+/* 選んでいる相手 */
+.talk-users__item.is-active {
+  background: #e6f4f0;
+}
+
+/* 右：トーク */
+.talk__room {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.talk__placeholder {
+  margin: auto;
+  padding: 16px;
+  color: var(--color-sub);
+  text-align: center;
+}
+
+.talk__alert {
+  margin: 8px 16px 0;
+}
+
+.talk__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-weight: bold;
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.talk__back {
+  display: none; /* 広い画面では一覧が横に見えているので出さない */
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-main);
+  text-decoration: none;
+}
+
+/* メッセージ一覧（ここだけスクロールする） */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.message {
+  align-self: flex-start; /* 相手のメッセージは左 */
+  max-width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.message--mine {
+  align-self: flex-end; /* 自分のメッセージは右 */
+  align-items: flex-end;
+}
+
+.message__body {
+  margin: 0;
+  padding: 8px 12px;
+  white-space: pre-wrap;    /* 改行をそのまま表示する */
+  overflow-wrap: anywhere;  /* 長い英数字も枠の中で折り返す */
+  background: var(--color-card);
+  border-radius: 16px 16px 16px 4px;
+}
+
+.message--mine .message__body {
+  color: #fff;
+  background: var(--color-main);
+  border-radius: 16px 16px 4px 16px;
+}
+
+.message__time {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-sub);
+}
+
+/* 送信フォーム */
+.talk__form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+}
+
+.talk__form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px; /* 16px未満だとiPhoneで入力時に画面が拡大される */
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  resize: none;
+}
+
+.talk__form textarea:focus {
+  outline: 2px solid var(--color-main);
+  border-color: var(--color-main);
+}
+
+.talk__send {
+  width: auto;
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+
+/* 画面が狭いとき（スマホ）は、左右に並べず「一覧」か「トーク」のどちらかだけを出す */
+@media (max-width: 767px) {
+  .talk__list {
+    flex-basis: 100%;
+    border-right: none;
+  }
+
+  .talk.has-partner .talk__list {
+    display: none; /* 相手を選んだらトークだけ */
+  }
+
+  .talk:not(.has-partner) .talk__room {
+    display: none; /* 選ぶ前は一覧だけ */
+  }
+
+  .talk__back {
+    display: inline;
+  }
+}

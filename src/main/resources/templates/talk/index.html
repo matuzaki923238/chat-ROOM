@@ -3,18 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>トーク | メッセージアプリ</title>
+  <title th:text="${partner != null} ? ${partner.name} + ' | トーク | メッセージアプリ' : 'トーク | メッセージアプリ'">トーク | メッセージアプリ</title>
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="page">
+<body class="page page--talk">
   <div th:replace="~{fragments/header :: header}"></div>
 
-  <!-- トーク画面（仮）。トーク一覧とメッセージの送受信はこれから作る -->
-  <main class="content">
-    <h1>トーク</h1>
-    <p class="empty">準備中です</p>
+  <!-- 相手を選んでいるときは has-partner を付ける（スマホでは、一覧とトークを切り替えて表示するため） -->
+  <main class="talk" th:classappend="${partner != null} ? 'has-partner'">
+
+    <!-- 左：トークできる相手の一覧（${partners} は TalkController が渡す） -->
+    <aside class="talk__list">
+      <h2 class="talk__list-title">トーク</h2>
+      <ul class="talk-users" th:if="${!#lists.isEmpty(partners)}">
+        <li th:each="u : ${partners}">
+          <!-- @{/talk/{id}(id=${u.id})} は /talk/2 のようなURLになる。選んでいる相手は色を変える -->
+          <a th:href="@{/talk/{id}(id=${u.id})}" class="talk-users__item"
+             th:classappend="${partner != null and partner.id == u.id} ? 'is-active'">
+            <div class="avatar" th:text="${#strings.substring(u.name, 0, 1)}"></div>
+            <span class="list__name" th:text="${u.name}"></span>
+          </a>
+        </li>
+      </ul>
+      <p class="empty" th:if="${#lists.isEmpty(partners)}">
+        トークできる相手がいません。<a th:href="@{/friends/add}">友だちを追加する</a>
+      </p>
+    </aside>
+
+    <!-- 右：選んだ相手とのトーク -->
+    <section class="talk__room">
+      <p class="login__error talk__alert" th:if="${alert}" th:text="${alert}"></p>
+
+      <!-- まだ相手を選んでいないとき -->
+      <p class="talk__placeholder" th:if="${partner == null}">左の一覧から、トークする相手を選んでください</p>
+
+      <th:block th:if="${partner != null}">
+        <div class="talk__head">
+          <!-- スマホのときだけ出る「一覧に戻る」ボタン -->
+          <a th:href="@{/talk}" class="talk__back" aria-label="トーク一覧に戻る">‹</a>
+          <span th:text="${partner.name}"></span>
+        </div>
+
+        <!-- メッセージ一覧。id="messages" の中身を talk.js が3秒ごとに新しくする -->
+        <div class="messages" id="messages">
+          <p class="empty" th:if="${#lists.isEmpty(messages)}">まだメッセージはありません。最初のメッセージを送ってみましょう</p>
+          <!-- 自分が送ったものには message--mine を付けて、右側・緑色にする -->
+          <div th:each="m : ${messages}" class="message"
+               th:classappend="${m.sender.id == currentUser.id} ? 'message--mine'">
+            <!-- th:text は < や > を文字として表示するので、メッセージにHTMLを書かれても動かない -->
+            <p class="message__body" th:text="${m.body}"></p>
+            <span class="message__time" th:text="${#temporals.format(m.createdAt, 'M/d HH:mm')}"></span>
+          </div>
+        </div>
+
+        <!-- 送信フォーム。Enterで送信、Shift + Enterで改行（talk.js） -->
+        <form th:action="@{/talk/{id}(id=${partner.id})}" method="post" class="talk__form">
+          <textarea name="body" rows="2" maxlength="1000" placeholder="メッセージを入力（Shift + Enterで改行）"
+                    required autofocus th:text="${draft}"></textarea>
+          <button type="submit" class="button talk__send">送信</button>
+        </form>
+      </th:block>
+    </section>
   </main>
 
   <div th:replace="~{fragments/nav :: nav}"></div>
+
+  <script th:if="${partner != null}" th:src="@{/js/talk.js}"></script>
 </body>
 </html>

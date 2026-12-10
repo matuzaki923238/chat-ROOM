@@ -37,8 +37,8 @@
       <!-- th:each で、友だちの人数分だけ <li> をくり返し作る（Railsの each） -->
       <ul class="list" th:if="${!#lists.isEmpty(friends)}">
         <li th:each="friend : ${friends}">
-          <!-- 押すとトーク画面へ（トーク画面ができたら、その人とのトークを開くようにする） -->
-          <a th:href="@{/talk}" class="list__item">
+          <!-- 押すと、その人とのトーク画面を開く（/talk/2 のようなURL） -->
+          <a th:href="@{/talk/{id}(id=${friend.id})}" class="list__item">
             <div class="avatar" th:text="${#strings.substring(friend.name, 0, 1)}"></div>
             <span class="list__name" th:text="${friend.name}"></span>
           </a>

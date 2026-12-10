@@ -22,7 +22,8 @@ public class WebConfig implements WebMvcConfigurer {
                 //   /login        … ログイン画面まで守ると「リダイレクトが多すぎる」になる
                 //   /css/**       … ログイン画面のデザイン
                 //   /error        … エラー画面
+                //   /js/**        … 画面の動き（JavaScript）。CSSと同じく守らなくてよい
                 //   /h2-console/** … データベースの中身を見る開発用の画面（ガイドに追加）
-                .excludePathPatterns("/login", "/css/**", "/error", "/h2-console/**");
+                .excludePathPatterns("/login", "/css/**", "/js/**", "/error", "/h2-console/**");
     }
 }
