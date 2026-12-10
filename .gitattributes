@@ -1,3 +1,6 @@
 # Maven起動用ファイルの改行コードを固定する（WindowsとMacのメンバーが混ざっても動くように）
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# ダブルクリック用の起動ファイル（Mac用は LF、Windows用は CRLF でないと動かない）
+*.command text eol=lf
+*.bat text eol=crlf
