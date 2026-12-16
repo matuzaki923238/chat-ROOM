@@ -39,11 +39,16 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-        <!-- データベース（ファイルモード） -->
+        <!-- データベース：JavaからSQLiteにつなぐための部品（JDBCドライバ） -->
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <!-- JPA（Hibernate）に、SQLiteのSQLの書き方を教える部品 -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
         </dependency>
         <!-- BCryptPasswordEncoder だけを使う -->
         <dependency>
