@@ -68,26 +68,28 @@ flowchart LR
 
 | メールアドレス | パスワード |
 |---|---|
-| `student1@example.com` | `password` |
+| `student1@example.com` | `Student1Pass!` |
+| `student2@example.com` | `Student2Pass!` |
+| `student3@example.com` | `Student3Pass!` |
 
 ## 完成の確認（ガイドの4つの操作）
 
 | 試すこと | 正しい結果 |
 |---|---|
-| `student1@example.com` と `password` でログインする | トップ画面に「学生1さん」と出る |
+| `student1@example.com` と `Student1Pass!` でログインする | トップ画面に「学生1さん」と出る |
 | 違うパスワードでログインする | 「メールアドレスかパスワードが違います」と出て、ログイン画面に戻る |
 | ログアウトを押す | ログイン画面に戻る |
 | ログアウト後に、トップのURL（`http://localhost:8080/`）を直接開く | ログイン画面に移る |
 
-**ハッシュの確認:** `http://localhost:8080/h2-console` を開き、JDBC URL に `jdbc:h2:file:./data/app`、User Name に `sa` を入れ、Password は空欄のまま接続します。`SELECT * FROM USERS;` を実行し、`PASSWORD_DIGEST` 列が `password` ではなく `$2a$10$...` のような長い文字列になっていれば、部品2が動いている証拠です。
+**ハッシュの確認:** ターミナルでプロジェクトのフォルダを開き、`sqlite3 data/app.sqlite3 "select email, password_digest from users;"` を実行します（Windowsなど、見るための道具は[データベース（SQLite）](データベース（SQLite）.md)を参照）。`password_digest` 列が `Student1Pass!` ではなく `$2a$10$...` のような長い文字列になっていれば、部品2が動いている証拠です。
 
 ## ガイドから追加・変更した点
 
 | 内容 | 理由 |
 |---|---|
 | `HomeController.java` を追加 | ログイン後に移るトップ画面（`/`）が必要なため |
-| `/h2-console/**` を守りから除外し、H2コンソールを有効化 | ガイドの「データベースの中身を見て、パスワードがハッシュになっていることを確かめる」を行うため。開発中だけの機能 |
-| データベースのユーザー名を `sa` に固定 | 指定しないと空欄になり、H2コンソールの初期値（`sa`）では接続できなかったため |
+| データベースを H2 から SQLite に変更 | 理由と仕組みは[データベース（SQLite）](データベース（SQLite）.md)を参照 |
+| テスト用の利用者のパスワードを `Student1Pass!` などにした | ガイドの `password` は短く単純で、実際には使えないパスワードのため。パスワード変更の決まり（8文字以上）にも合わせ、大文字・小文字・数字・記号を混ぜた。開発中だけのアカウント |
 | Spring Boot 3.5.16 を使用 | Java 25 に対応した Spring Boot 3 系の最新版のため |
 | Maven Wrapper（`mvnw`）を追加 | メンバーが Maven を自分で入れなくても起動できるようにするため |
 | ログイン失敗時に、入力したメールアドレスを残す | 入力し直す手間を減らすため |

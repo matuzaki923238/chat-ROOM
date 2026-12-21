@@ -25,7 +25,11 @@ public class SessionsController {
 
     // ログイン画面を表示する（Railsの #new）
     @GetMapping("/login")
-    public String newSession() {
+    public String newSession(HttpSession session, Model model) {
+        // ログイン画面の「パスワードを変更」から来たときは、案内を出す
+        if ("/profile/password".equals(session.getAttribute("afterLogin"))) {
+            model.addAttribute("notice", "ログインすると、パスワードの変更画面に進みます");
+        }
         return "sessions/new";
     }
 
@@ -41,6 +45,12 @@ public class SessionsController {
             // 部品3：成功したら、利用者の番号をセッションに保存する
             //        （Railsの session[:user_id] = user.id）
             session.setAttribute("userId", user.get().getId());
+            // ログイン前に開こうとした画面があれば、そこへ進む（無ければホーム）
+            Object afterLogin = session.getAttribute("afterLogin");
+            session.removeAttribute("afterLogin");
+            if (afterLogin instanceof String path && path.startsWith("/") && !path.startsWith("//")) {
+                return "redirect:" + path;
+            }
             return "redirect:/";
         }
         // 失敗：セッションには何も保存せず、ログイン画面に戻す。

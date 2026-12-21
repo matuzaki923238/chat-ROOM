@@ -1,5 +1,7 @@
 package com.example.messageapp;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,6 +28,10 @@ public class User {
 
     // パスワードそのものではなく、ハッシュを保存する列
     private String passwordDigest;
+
+    // 通知画面を最後に開いた日時。これより後の通知の数を、下のメニューの「通知」に出す
+    // まだ一度も開いていなければ空（null）
+    private LocalDateTime notificationsSeenAt;
 
     public Long getId() {
         return id;
@@ -57,5 +63,13 @@ public class User {
 
     public void setPasswordDigest(String passwordDigest) {
         this.passwordDigest = passwordDigest;
+    }
+
+    public LocalDateTime getNotificationsSeenAt() {
+        return notificationsSeenAt;
+    }
+
+    public void setNotificationsSeenAt(LocalDateTime notificationsSeenAt) {
+        this.notificationsSeenAt = notificationsSeenAt;
     }
 }

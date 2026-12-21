@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${partner != null} ? ${partner.name} + ' | トーク | メッセージアプリ' : 'トーク | メッセージアプリ'">トーク | メッセージアプリ</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page page--talk">
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <!-- 相手を選んでいるときは has-partner を付ける（スマホでは、一覧とトークを切り替えて表示するため） -->
+  <main class="talk" th:classappend="${partner != null} ? 'has-partner'">
+
+    <!-- 左：トークできる相手の一覧（${partners} は TalkController が渡す） -->
+    <aside class="talk__list">
+      <h2 class="talk__list-title">トーク</h2>
+      <!-- 一覧だけのときの案内（「〇〇とのトークを削除しました」「その相手とはトークできません」）
+           スマホでは右側が隠れるので、一覧の側に出す -->
+      <p class="notice talk__alert" th:if="${partner == null and notice != null}" th:text="${notice}"></p>
+      <p class="login__error talk__alert" th:if="${partner == null and alert != null}" th:text="${alert}"></p>
+      <!-- data-refresh … 相手を選んでいないときの自動更新の目印（refresh.js） -->
+      <div id="talk-list" data-refresh>
+      <!-- id="talk-users" … 3秒ごとの自動更新で、数字も新しくするための目印（talk.js） -->
+      <ul class="talk-users" id="talk-users" th:if="${!#lists.isEmpty(partners)}">
+        <li th:each="u : ${partners}">
+          <!-- @{/talk/{id}(id=${u.id})} は /talk/2 のようなURLになる。選んでいる相手は色を変える -->
+          <a th:href="@{/talk/{id}(id=${u.id})}" class="talk-users__item"
+             th:classappend="${partner != null and partner.id == u.id} ? 'is-active'">
+            <div class="avatar" th:text="${#strings.substring(u.name, 0, 1)}"></div>
+            <span class="list__name" th:text="${u.name}"></span>
+            <!-- まだ読んでいないメッセージの数。0件のときは出さない。100件以上は「99+」 -->
+            <span class="unread-badge" th:if="${unread.containsKey(u.id)}"
+                  th:text="${unread.get(u.id) > 99} ? '99+' : ${unread.get(u.id)}"></span>
+          </a>
+        </li>
+      </ul>
+      <p class="empty" th:if="${#lists.isEmpty(partners)}">
+        トークできる相手がいません。<a th:href="@{/friends/add}">友だちを追加する</a>
+      </p>
+      </div>
+    </aside>
+
+    <!-- 右：選んだ相手とのトーク -->
+    <section class="talk__room">
+      <!-- 相手を選んでいるときのエラー（「このメッセージは取り消せません」など） -->
+      <p class="login__error talk__alert" th:if="${partner != null and alert != null}" th:text="${alert}"></p>
+
+      <!-- まだ相手を選んでいないとき -->
+      <p class="talk__placeholder" th:if="${partner == null}">左の一覧から、トークする相手を選んでください</p>
+
+      <th:block th:if="${partner != null}">
+        <div class="talk__head">
+          <!-- スマホのときだけ出る「一覧に戻る」ボタン -->
+          <a th:href="@{/talk}" class="talk__back" aria-label="トーク一覧に戻る">‹</a>
+          <span class="talk__partner" th:text="${partner.name}"></span>
+          <!-- トーク削除。自分の画面から消えるだけで、相手の画面には残る。押すと確認を出す（talk.js） -->
+          <form th:action="@{/talk/{id}/delete(id=${partner.id})}" method="post"
+                data-confirm="このトークを削除しますか？自分の画面からメッセージが消えます（相手の画面には残ります）">
+            <button type="submit" class="message__action message__action--danger">トーク削除</button>
+          </form>
+        </div>
+
+        <!-- メッセージ一覧。id="messages" の中身を talk.js が3秒ごとに新しくする -->
+        <div class="messages" id="messages">
+          <p class="empty" th:if="${#lists.isEmpty(messages)}">まだメッセージはありません。最初のメッセージを送ってみましょう</p>
+          <!-- 自分が送ったものには message--mine を付けて、右側・緑色にする -->
+          <!-- 送信を取り消したメッセージは、吹き出しの代わりに案内文だけを出す -->
+          <th:block th:each="m : ${messages}">
+            <p class="message-unsent" th:if="${m.unsent}"
+               th:text="${m.sender.id == currentUser.id} ? 'メッセージの送信を取り消しました' : ${m.sender.name} + 'がメッセージの送信を取り消しました'"></p>
+
+            <div th:unless="${m.unsent}" class="message"
+                 th:classappend="${m.sender.id == currentUser.id} ? 'message--mine'">
+              <!-- th:text は < や > を文字として表示するので、メッセージにHTMLを書かれても動かない -->
+              <!-- 吹き出しを押すと、下の「コピー」などのボタンが出る（talk.js） -->
+              <p class="message__body" th:text="${m.body}"></p>
+              <span class="message__time" th:text="${#temporals.format(m.createdAt, 'M/d HH:mm')}"></span>
+              <div class="message__actions">
+                <!-- コピーはブラウザの中だけで完結する（サーバーには何も送らない） -->
+                <button type="button" class="message__action" data-copy>コピー</button>
+                <!-- 送信取消は自分のメッセージにだけ出す。押すと確認してから送る（talk.js の data-confirm） -->
+                <form th:if="${m.sender.id == currentUser.id}"
+                      th:action="@{/talk/{pid}/messages/{mid}/unsend(pid=${partner.id}, mid=${m.id})}"
+                      method="post" data-confirm="このメッセージの送信を取り消しますか？相手の画面からも消えます">
+                  <button type="submit" class="message__action message__action--danger">送信取消</button>
+                </form>
+              </div>
+            </div>
+          </th:block>
+        </div>
+
+        <!-- 送信フォーム。Enterで送信、Shift + Enterで改行（talk.js） -->
+        <form th:action="@{/talk/{id}(id=${partner.id})}" method="post" class="talk__form">
+          <textarea name="body" rows="2" maxlength="1000" placeholder="メッセージを入力（Shift + Enterで改行）"
+                    required autofocus th:text="${draft}"></textarea>
+          <button type="submit" class="button talk__send">送信</button>
+        </form>
+      </th:block>
+    </section>
+  </main>
+
+  <div th:replace="~{fragments/nav :: nav}"></div>
+
+  <!-- 自動更新は、相手を選んでいるときは talk.js、一覧だけのときは refresh.js が行う -->
+  <script th:if="${partner != null}" th:src="@{/js/talk.js}"></script>
+  <script th:if="${partner == null}" th:src="@{/js/refresh.js}"></script>
+</body>
+</html>

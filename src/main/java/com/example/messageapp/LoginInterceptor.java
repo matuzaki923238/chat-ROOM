@@ -18,6 +18,14 @@ public class LoginInterceptor implements HandlerInterceptor {
             throws IOException {
         // セッションに利用者の番号がなければ、未ログインなのでログイン画面へ移す
         if (req.getSession().getAttribute("userId") == null) {
+            // 開こうとした画面を覚えておき、ログインのあとにそこへ進ませる
+            // （ログイン画面の「パスワードを変更」→ ログイン → パスワード変更画面、のため）
+            // 覚えるのはこのサイトの中の道（/profile/password など）だけ。外のサイトへ飛ばされる心配がない
+            // 画面（HTML）を開こうとしたときだけ覚える。ブラウザが裏で取りに来るアイコン（/favicon.ico）などは覚えない
+            String accept = req.getHeader("Accept");
+            if ("GET".equals(req.getMethod()) && accept != null && accept.contains("text/html")) {
+                req.getSession().setAttribute("afterLogin", req.getRequestURI());
+            }
             res.sendRedirect("/login");
             return false; // false を返すと、本来の画面の処理には進まない
         }

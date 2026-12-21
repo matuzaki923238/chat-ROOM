@@ -7,13 +7,73 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body class="page">
-  <!-- 共通のヘッダー（名前とログアウト）を読み込む -->
+  <!-- 共通のヘッダー（名前とログアウト） -->
   <div th:replace="~{fragments/header :: header}"></div>
 
-  <!-- ホーム画面（仮）。トークの一覧などはこれから作る -->
   <main class="content">
-    <h1>ホーム</h1>
-    <p>ようこそ、<span th:text="${currentUser.name}"></span>さん</p>
+    <!-- ユーザー名やパスワードを変えたあとに1回だけ出る案内 -->
+    <p class="notice" th:if="${notice}" th:text="${notice}"></p>
+
+    <!-- 自分のプロフィール。${currentUser} は CurrentUserAdvice が用意する -->
+    <section class="profile">
+      <!-- アイコンの代わりに、名前の1文字目を丸の中に表示する -->
+      <div class="avatar avatar--large" th:text="${#strings.substring(currentUser.name, 0, 1)}"></div>
+      <div class="profile__body">
+        <p class="profile__name" th:text="${currentUser.name}"></p>
+        <p class="profile__email" th:text="${currentUser.email}"></p>
+      </div>
+
+      <!-- 歯車（設定）メニュー。押すと下に開き、もう一度押すと閉じる
+           <details> と <summary> はHTMLだけで開け閉めできる部品なので、JavaScript は使っていない -->
+      <details class="settings">
+        <summary class="settings__button" aria-label="設定">⚙</summary>
+        <nav class="settings__menu">
+          <!-- ユーザー名の入力・変更画面へ（ProfileController） -->
+          <a th:href="@{/profile/edit}" class="settings__item">名前を変更</a>
+          <!-- パスワードの変更画面へ（PasswordChangeController） -->
+          <a th:href="@{/profile/password}" class="settings__item">パスワードを変更</a>
+          <!-- ログアウト。ログイン状態を消す操作なので、リンク（GET）ではなくフォーム（POST）で送る
+               （SessionsController の POST /logout。ヘッダーの「[→」マークと同じ処理） -->
+          <form th:action="@{/logout}" method="post" class="settings__form">
+            <button type="submit" class="settings__item settings__item--danger">ログアウト</button>
+          </form>
+        </nav>
+      </details>
+    </section>
+
+    <!-- 友だち一覧。${friends} は HomeController が渡す（自分が追加した友だち） -->
+    <!-- data-refresh … 3秒ごとの自動更新で新しくする部分の目印（refresh.js） -->
+    <section id="friends" data-refresh>
+      <div class="section-head">
+        <h2 class="section-title">友だち <span th:text="${#lists.size(friends)}"></span></h2>
+        <!-- 友だち追加画面へ（FriendsController） -->
+        <a th:href="@{/friends/add}" class="profile__edit">＋ 友だち追加</a>
+      </div>
+
+      <!-- th:each で、友だちの人数分だけ <li> をくり返し作る（Railsの each） -->
+      <ul class="list" th:if="${!#lists.isEmpty(friends)}">
+        <li th:each="friend : ${friends}">
+          <!-- 押すと、その人とのトーク画面を開く（/talk/2 のようなURL） -->
+          <a th:href="@{/talk/{id}(id=${friend.id})}" class="list__item">
+            <div class="avatar" th:text="${#strings.substring(friend.name, 0, 1)}"></div>
+            <span class="list__name" th:text="${friend.name}"></span>
+            <!-- まだ読んでいないメッセージの数。0件のときは出さない。100件以上は「99+」 -->
+            <span class="unread-badge" th:if="${unread.containsKey(friend.id)}"
+                  th:text="${unread.get(friend.id) > 99} ? '99+' : ${unread.get(friend.id)}"></span>
+          </a>
+        </li>
+      </ul>
+      <p class="empty" th:if="${#lists.isEmpty(friends)}">
+        まだ友だちがいません。<a th:href="@{/friends/add}">友だちを追加する</a>
+      </p>
+    </section>
   </main>
+
+  <!-- 画面下のメニュー（ホーム・トーク・通知） -->
+  <div th:replace="~{fragments/nav :: nav}"></div>
+  <!-- 3秒ごとに、data-refresh が付いた部分（下のメニューの数字など）を新しくする -->
+  <script th:src="@{/js/refresh.js}"></script>
+  <!-- 歯車メニューを、外を押したら・Escキーで閉じる -->
+  <script th:src="@{/js/settings.js}"></script>
 </body>
 </html>

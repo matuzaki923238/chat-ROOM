@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>通知 | メッセージアプリ</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page">
+  <div th:replace="~{fragments/header :: header}"></div>
+
+  <!-- 通知画面。${notices} は NotificationsController が、新しい順に並べて渡す -->
+  <main class="content">
+    <h1>通知</h1>
+
+    <!-- 「追加」ボタンを押したあとに1回だけ出る案内 -->
+    <p class="notice" th:if="${notice}" th:text="${notice}"></p>
+    <p class="login__error" th:if="${alert}" th:text="${alert}"></p>
+
+    <!-- data-refresh … 3秒ごとの自動更新で新しくする部分の目印（refresh.js） -->
+    <div id="notices" data-refresh>
+    <ul class="list notices" th:if="${!#lists.isEmpty(notices)}">
+      <li th:each="n : ${notices}">
+
+        <!-- 新しいメッセージ：押すとその人とのトークを開く -->
+        <a th:if="${n.type == 'message'}" th:href="@{/talk/{id}(id=${n.user.id})}" class="notices__item">
+          <div class="avatar" th:text="${#strings.substring(n.user.name, 0, 1)}"></div>
+          <div class="notices__body">
+            <p class="notices__text">
+              <b th:text="${n.user.name}"></b>さんから新しいメッセージが
+              <b th:text="${n.count > 99} ? '99+' : ${n.count}"></b>件あります
+            </p>
+            <!-- いちばん新しいメッセージの本文。長いときは「…」で省略する -->
+            <p class="notices__preview" th:text="${n.preview}"></p>
+            <p class="notices__time" th:if="${n.time != null}" th:text="${#temporals.format(n.time, 'M/d HH:mm')}"></p>
+          </div>
+          <span class="notices__icon">💬</span>
+        </a>
+
+        <!-- 友だちに追加された：まだ追加していなければ「追加」ボタン -->
+        <div th:if="${n.type == 'friend'}" class="notices__item">
+          <div class="avatar" th:text="${#strings.substring(n.user.name, 0, 1)}"></div>
+          <div class="notices__body">
+            <p class="notices__text"><b th:text="${n.user.name}"></b>さんがあなたを友だちに追加しました</p>
+            <p class="notices__time" th:if="${n.time != null}" th:text="${#temporals.format(n.time, 'M/d HH:mm')}"></p>
+          </div>
+          <!-- 追加し返す。友だち追加と同じ POST /friends に送り、back=notifications で通知画面に戻ってくる -->
+          <form th:if="${n.canAddBack}" th:action="@{/friends}" method="post">
+            <input type="hidden" name="friendId" th:value="${n.user.id}">
+            <input type="hidden" name="back" value="notifications">
+            <button type="submit" class="profile__edit notices__add">追加</button>
+          </form>
+          <span th:unless="${n.canAddBack}" class="notices__done">友だち</span>
+        </div>
+
+      </li>
+    </ul>
+
+    <p class="empty" th:if="${#lists.isEmpty(notices)}">新しい通知はありません</p>
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/nav :: nav}"></div>
+  <!-- 3秒ごとに、data-refresh が付いた部分（下のメニューの数字など）を新しくする -->
+  <script th:src="@{/js/refresh.js}"></script>
+</body>
+</html>
